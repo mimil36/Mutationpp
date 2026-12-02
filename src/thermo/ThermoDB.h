@@ -123,6 +123,13 @@ public:
      * Returns the current lowering of the ionization potential in K.
      */
     virtual double ionizationLowering() const { return 0.0; }
+
+    /**
+     * Selects the (z+1)^2 Debye-Hueckel shift of the formation enthalpies
+     * (ionization_lowering="debye-huckel-nonideal").  Ignored by databases
+     * that do not support the ionization lowering.
+     */
+    virtual void setDebyeHuckelFullFormation(bool full) { }
     
     /**
      * Computes the unitless internal specific heat.  The default behavior is to

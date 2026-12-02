@@ -115,6 +115,7 @@ The following options are available as attributes in the `mixture` element.  If 
 
 Attribute              | Possible Values                                     | Description
 -----------------------|-----------------------------------------------------|------------
+`ionization_lowering`  | __none__, `debye-huckel`, `debye-huckel-nonideal`    | Debye-Hückel lowering of the ionization potential with truncation of the electronic partition functions; `debye-huckel-nonideal` adds the (z+1)² formation-energy shift, the Debye-Hückel pressure and the enthalpy and heat-capacity corrections (PPFM model)
 `mechanism`            | __none__, name                                      | name of [reaction mechanism](#reaction_mechanisms)
 `thermal_conductivity` | `CG`, __LDLT__, `Wilke`                             | choice of heavy particle translational thermal conductivity algorithm
 `thermo_db`            | __RRHO__, `NASA-7`, `NASA-9`                        | choice of [thermodynamic database](#thermodynamic_databases)

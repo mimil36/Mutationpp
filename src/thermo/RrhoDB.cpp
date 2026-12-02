@@ -112,7 +112,8 @@ public:
           m_has_electron(false),
           m_use_tables(true),
           m_last_bfacs_T(0.0),
-          m_dI(0.0)
+          m_dI(0.0),
+          m_dh_full(false)
     { }
     
     /**
@@ -156,6 +157,24 @@ public:
     }
 
     double ionizationLowering() const { return m_dI; }
+
+    /**
+     * Selects the Debye-Hueckel shift of the formation enthalpies:
+     *  - false (ionization_lowering="debye-huckel"): ions of charge z are
+     *    lowered by dI*z(z+1)/2, i.e. each ionisation z -> z+1 is lowered by
+     *    (z+1)*dI (standard Debye-Hueckel result);
+     *  - true (ionization_lowering="debye-huckel-nonideal"): every species of
+     *    charge z is lowered by (z+1)^2*dI/2 = (z+1)^2 e^2/(8 pi eps0 lambda_D),
+     *    as in PPFM (Vagnoni et al., Composition.cpp, after Capitelli et al.,
+     *    Fundamental Aspects of Plasma Chemical Physics, 2016, Eq. 6.44).
+     *    The first ionisation is then lowered by 1.5*dI instead of dI.
+     */
+    void setDebyeHuckelFullFormation(bool full)
+    {
+        if (full == m_dh_full) return;
+        m_dh_full = full;
+        m_last_bfacs_T = -1.0;
+    }
 
     /**
      * Computes the unitless species specific heat at constant pressure
@@ -859,8 +878,12 @@ private:
      */
     template <typename OP>
     void hF(double* const h, const OP& op) {
-        LOOP(op(h[i], mp_hform[i] - mp_part_sst[i]
-            - 0.5*m_dI*m_z[i]*(m_z[i]+1)*(m_z[i] > 0 ? 1.0 : 0.0)))
+        if (m_dh_full)
+            LOOP(op(h[i], mp_hform[i] - mp_part_sst[i]
+                - 0.5*m_dI*(m_z[i]+1)*(m_z[i]+1)))
+        else
+            LOOP(op(h[i], mp_hform[i] - mp_part_sst[i]
+                - 0.5*m_dI*m_z[i]*(m_z[i]+1)*(m_z[i] > 0 ? 1.0 : 0.0)))
     }
     
     /**
@@ -949,6 +972,7 @@ private:
 
     // Ionization potential lowering (K) and associated data
     double m_dI;
+    bool m_dh_full;                 // (z+1)^2 formation shift (PPFM)
     std::vector<int> m_z;           // species charges
     std::vector<double> m_ie;       // ionization energy of heavy species (K)
     std::vector<double> m_theta_max;// electronic level cutoff (K)

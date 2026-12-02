@@ -169,16 +169,19 @@ public:
     }
 
     /**
-     * Gets the ionization potential lowering model ("none" or
-     * "debye-huckel").
+     * Gets the ionization potential lowering model: "none", "debye-huckel"
+     * (lowering and truncation of the partition functions) or
+     * "debye-huckel-nonideal" (same, plus (z+1)^2 formation-energy shift,
+     * Debye-Hueckel pressure, enthalpy and heat-capacity corrections as in
+     * PPFM).
      */
     const std::string& getIonizationLowering() const {
         return m_ionization_lowering;
     }
 
     /**
-     * Sets the ionization potential lowering model ("none" or
-     * "debye-huckel").
+     * Sets the ionization potential lowering model ("none", "debye-huckel"
+     * or "debye-huckel-nonideal").
      */
     void setIonizationLowering(const std::string& model) {
         m_ionization_lowering = model;

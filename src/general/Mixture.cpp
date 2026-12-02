@@ -57,7 +57,9 @@ Mixture::Mixture(const MixtureOptions& options)
         options.getGSIMechanism())
 {
     // Ionization potential lowering (off by default)
-    setIonizationLowering(options.getIonizationLowering() == "debye-huckel");
+    setIonizationLowering(
+        options.getIonizationLowering() != "none",
+        options.getIonizationLowering() == "debye-huckel-nonideal");
 
     // Add all the compositions given in mixture options to the composition list
     for (int i = 0; i < options.compositions().size(); ++i)

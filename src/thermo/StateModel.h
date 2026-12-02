@@ -190,11 +190,12 @@ public:
     void equilibrate(double T, double P, double* const p_Xe = NULL)
     {
         // Compute the equilibrium composition
+        // (through Thermodynamics so that the ionization lowering options apply)
         if (p_Xe == NULL)
-            m_thermo.equilSolver()->equilibrate(
+            m_thermo.equilibriumComposition(
                 T, P, m_thermo.getDefaultComposition(), mp_X);
         else
-            m_thermo.equilSolver()->equilibrate(T, P, p_Xe, mp_X);
+            m_thermo.equilibriumComposition(T, P, p_Xe, mp_X);
 
         // Set the temperature and pressure
         m_T = m_Te = m_Tr = m_Tv = m_Tel = T;

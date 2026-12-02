@@ -48,7 +48,8 @@ Thermodynamics::Thermodynamics(
     const string& thermo_db,
     const string& state_model )
     : mp_work1(NULL), mp_work2(NULL), mp_wrkcp(NULL), mp_default_composition(NULL),
-      m_has_electrons(false), m_ion_lowering(false), m_natoms(0), m_nmolecules(0)
+      m_has_electrons(false), m_ion_lowering(false), m_dh_nonideal(false),
+      m_dh_T(-1.0), m_dh_P(-1.0), m_dh_pfac(1.0), m_dh_du(0.0), m_natoms(0), m_nmolecules(0)
 {
     try {
         // Load the thermodynamic database
@@ -304,50 +305,89 @@ std::pair<int, int> Thermodynamics::equilibriumComposition(
     double T, double P, const double* const p_Xe, double* const p_X,
     MoleFracDef mdf) const
 {
+    m_dh_T = -1.0;  // invalidate the non-ideal corrections
+
     if (!m_ion_lowering || !m_has_electrons)
         return mp_equil->equilibrate(T, P, p_Xe, p_X, mdf);
 
     // Self-consistent lowering of the ionization potential (Debye-Hueckel):
     //   dI = e^2 / (4 pi eps0 lambda_D),
     //   lambda_D^-2 = e^2 sum_i z_i^2 n_i / (eps0 k T)  (electrons and ions)
-    // The thermodynamic database shifts the ion formation enthalpies and
+    // The thermodynamic database shifts the formation enthalpies and
     // truncates the electronic partition functions accordingly.
+    // With the non-ideal model, the composition is also computed at the
+    // effective pressure P_eff = P + kT/(24 pi lambda_D^3) (the Debye-Hueckel
+    // pressure is negative, so the ideal partial pressures sum to P_eff).
     const int ng = nGas();
-    const double n = P / (KB * T);
     double dI = mp_thermodb->ionizationLowering();
+    double Peff = P;
+    double lambda_D = 0.0;
     std::pair<int, int> res;
 
-    for (int iter = 0; iter < 50; ++iter) {
+    for (int iter = 0; iter < 60; ++iter) {
         mp_thermodb->setIonizationLowering(dI);
-        res = mp_equil->equilibrate(T, P, p_Xe, p_X, mdf);
+        res = mp_equil->equilibrate(T, Peff, p_Xe, p_X, mdf);
 
         double sum = 0.0;
         for (int i = 0; i < ng; ++i) {
             const double z = species(i).charge();
             sum += z * z * p_X[i];
         }
-        sum *= n;
+        sum *= Peff / (KB * T);
 
-        double dI_new = 0.0;
+        double dI_new = 0.0, Peff_new = P;
+        lambda_D = 0.0;
         if (sum > 0.0) {
-            const double lambda_D = std::sqrt(EPS0 * KB * T / (QE * QE * sum));
+            lambda_D = std::sqrt(EPS0 * KB * T / (QE * QE * sum));
             dI_new = QE * QE / (4.0 * PI * EPS0 * lambda_D) / KB;  // K
+            if (m_dh_nonideal)
+                Peff_new = P + KB*T/(24.0*PI*lambda_D*lambda_D*lambda_D);
         }
 
-        // Converged to 0.1 K (~1e-5 eV)
-        if (std::abs(dI_new - dI) < 0.1) {
-            if (dI_new != dI) {
+        // Converged to 0.1 K (~1e-5 eV) and 1e-6 relative on P_eff
+        if (std::abs(dI_new - dI) < 0.1 &&
+            std::abs(Peff_new - Peff) < 1.0e-6*P) {
+            if (dI_new != dI || Peff_new != Peff) {
                 mp_thermodb->setIonizationLowering(dI_new);
-                res = mp_equil->equilibrate(T, P, p_Xe, p_X, mdf);
+                res = mp_equil->equilibrate(T, Peff_new, p_Xe, p_X, mdf);
             }
+            Peff = Peff_new;
             break;
         }
 
         // Damped fixed point after a few iterations to avoid oscillations
-        dI = (iter < 5 ? dI_new : 0.5 * (dI + dI_new));
+        dI   = (iter < 5 ? dI_new   : 0.5 * (dI + dI_new));
+        Peff = (iter < 5 ? Peff_new : 0.5 * (Peff + Peff_new));
+    }
+
+    if (m_dh_nonideal) {
+        m_dh_T = T;
+        m_dh_P = P;
+        m_dh_pfac = Peff / P;
+        m_dh_du = (lambda_D > 0.0 ?
+            -KB*T/(8.0*PI*lambda_D*lambda_D*lambda_D) : 0.0);
     }
 
     return res;
+}
+
+//==============================================================================
+
+void Thermodynamics::setIonizationLowering(bool on, bool nonideal)
+{
+    m_ion_lowering = on;
+    m_dh_nonideal = on && nonideal;
+    mp_thermodb->setDebyeHuckelFullFormation(m_dh_nonideal);
+    m_dh_T = -1.0;
+}
+
+//==============================================================================
+
+bool Thermodynamics::dhCorrectionsActive() const
+{
+    return m_dh_nonideal && m_dh_T > 0.0 &&
+        std::abs(mp_state->T() - m_dh_T) <= 1.0e-12*m_dh_T &&
+        std::abs(mp_state->P() - m_dh_P) <= 1.0e-12*m_dh_P;
 }
 
 //==============================================================================
@@ -422,6 +462,8 @@ double Thermodynamics::numberDensity() const
     double Th = mp_state->T();
     double Te = mp_state->Te();
     double P  = mp_state->P();
+    // Non-ideal Debye-Hueckel model: the particles fill the volume at P_eff
+    if (dhCorrectionsActive()) P *= m_dh_pfac;
     return P / (KB * (Th + Xe*(Te - Th)));
 }
 
@@ -582,7 +624,14 @@ double Thermodynamics::mixtureEquilibriumCpMole()
         sum5 += mp_work2[j]*mp_work1[j];   // sum_j N_j*Cp_j/R
 
     // Put together all the terms
-    return RU*(sum3*(sum5+T*sum2)-T*sum1*sum4)/(sum3*sum3);
+    double cp = RU*(sum3*(sum5+T*sum2)-T*sum1*sum4)/(sum3*sum3);
+
+    // Debye-Hueckel contribution at frozen composition: h_DH ~ 1/T at
+    // constant P, hence cp_DH = -h_DH/T (Capitelli et al. 2016, Eq. 6.34)
+    if (dhCorrectionsActive())
+        cp -= 4.0/3.0 * m_dh_du * NA / numberDensity() / T;
+
+    return cp;
 }
 
 //==============================================================================
@@ -626,7 +675,13 @@ double Thermodynamics::mixtureEquilibriumCpMass()
         sum5 += mp_work2[j]*mp_work1[j];   // sum_j N_j*Cp_j/R
 
     // Put together all the terms
-    return RU*(sum3*(sum5+T*sum2)-T*sum1*sum4)/(sum3*sum3);
+    double cp = RU*(sum3*(sum5+T*sum2)-T*sum1*sum4)/(sum3*sum3);
+
+    // Debye-Hueckel contribution (see mixtureEquilibriumCpMole)
+    if (dhCorrectionsActive())
+        cp -= 4.0/3.0 * m_dh_du / density() / T;
+
+    return cp;
 }
 
 //==============================================================================
@@ -1001,7 +1056,15 @@ double Thermodynamics::mixtureHMole() const
     speciesHOverRT(mp_work1);
     for (int i = 0; i < nSpecies(); ++i)
         h += mp_work1[i] * X()[i];
-    return (h * RU * mp_state->T());
+    h *= RU * mp_state->T();
+
+    // Debye-Hueckel enthalpy, H_DH = (4/3) U_DH per unit volume with
+    // U_DH = -kT/(8 pi lambda_D^3) (Capitelli et al. 2016, Eqs. 6.15, 6.29),
+    // converted to J/mol with the (effective) number density
+    if (dhCorrectionsActive())
+        h += 4.0/3.0 * m_dh_du * NA / numberDensity();
+
+    return h;
 }
 
 //==============================================================================

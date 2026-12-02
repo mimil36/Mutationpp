@@ -118,14 +118,17 @@ void MixtureOptions::loadFromXmlElement(IO::XmlElement& element)
     // Get the type of thermodynamic database to use
     element.getAttribute("thermo_db", m_thermo_db, m_thermo_db);
 
-    // Get the ionization potential lowering model ("none" or "debye-huckel")
+    // Get the ionization potential lowering model ("none", "debye-huckel" or
+    // "debye-huckel-nonideal")
     element.getAttribute(
         "ionization_lowering", m_ionization_lowering, m_ionization_lowering);
     if (m_ionization_lowering.empty()) m_ionization_lowering = "none";
     if (m_ionization_lowering != "none" &&
-        m_ionization_lowering != "debye-huckel")
+        m_ionization_lowering != "debye-huckel" &&
+        m_ionization_lowering != "debye-huckel-nonideal")
         element.parseError(
-            "ionization_lowering must be either 'none' or 'debye-huckel'.");
+            "ionization_lowering must be 'none', 'debye-huckel' or "
+            "'debye-huckel-nonideal'.");
     
     // Get the viscosity algorithm
     element.getAttribute("viscosity", m_viscosity, m_viscosity);
