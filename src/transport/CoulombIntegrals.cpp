@@ -186,6 +186,12 @@ public:
     {
         assert(args.pair.type() == ATTRACTIVE || args.pair.type() == REPULSIVE);
 
+        // Produit des charges |z1 z2| : le potentiel coulombien écranté ne
+        // dépend de la charge qu'à travers b = |z1 z2| e^2/(8 pi eps0 k T),
+        // ce qui revient à évaluer les intégrales à T/|z1 z2|.
+        m_zz = std::abs(args.pair.sp1().charge() * args.pair.sp2().charge());
+        if (m_zz <= 0.0) m_zz = 1.0;
+
         // Set the type of integral we need
         string kind = args.kind;
         CollisionType type = args.pair.type();
@@ -226,7 +232,7 @@ public:
 
 private:
 
-    double compute_(double T) { return sm_evaluator(T, m_type); }
+    double compute_(double T) { return sm_evaluator(T / m_zz, m_type); }
 
     /**
      * Returns true if the constant value is the same.
@@ -234,12 +240,13 @@ private:
     bool isEqual(const CollisionIntegral& ci) const {
         const DebyeHuckleColInt& compare =
             dynamic_cast<const DebyeHuckleColInt&>(ci);
-        return (m_type == compare.m_type);
+        return (m_type == compare.m_type && m_zz == compare.m_zz);
     }
 
 private:
 
     CoulombType m_type;
+    double m_zz;
     static DebyeHuckleEvaluator sm_evaluator;
 
 }; // class CoulombColInt
