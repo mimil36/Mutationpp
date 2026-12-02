@@ -103,8 +103,8 @@ void DebyeHuckleEvaluator::setDebyeLength(double Te, double ne)
     // Debye length of the electrons only, as in Devoto (1973), Murphy and
     // Tam (2014) and PPFM (Vagnoni et al. 2026) for the Coulomb collision
     // integrals.  The former definition, sqrt(0.5 eps0 k Te / (ne e^2)),
-    // also counted singly charged ions and gave sigma about 9 % lower than
-    // these references in argon.
+    // also counted singly charged ions and gave sigma about 10 % higher than
+    // these references in argon above 15 000 K.
     m_lambda = std::sqrt(EPS0*KB*Te/(ne*QE*QE));
 }
 
