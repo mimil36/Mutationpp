@@ -614,7 +614,7 @@ void Transport::smCorrectionsElectron(int order, Eigen::ArrayXd& phi)
     const ArrayXd& L01 = m_collisions.L01ei();
 
     phi = 25./4.*KB*nDei/(X*X(0))*Lee(0,1)/Lee(1,1)*L01;
-    std::cout << phi << "\n" << std::endl;
+    //std::cout << phi << "\n" << std::endl;
 }
 
 void Transport::smCorrectionsHeavy(int order, Eigen::ArrayXd& phi)
