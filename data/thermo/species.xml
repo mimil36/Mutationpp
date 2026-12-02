@@ -68,6 +68,134 @@
 		</thermodynamics>
 	</species>
  
+
+	<!-- Argon dication (ajout : niveaux NIST ASD via CHIANTI ; 3s3p5 3P regroupé ;
+	     Hf = (EI1+EI2)·F + 2·(5/2)RT298, même convention que Ar+) -->
+	<species name="Ar++">
+		<stoichiometry>
+			Ar: 1,
+			e-: -2
+		</stoichiometry>
+		<thermodynamics type="RRHO">
+			<electronic_levels units="1/cm">
+				<level degeneracy="5" energy="0.0" />
+				<level degeneracy="3" energy="1112.175" />
+				<level degeneracy="1" energy="1570.229" />
+				<level degeneracy="5" energy="14010.004" />
+				<level degeneracy="1" energy="33265.724" />
+				<level degeneracy="9" energy="113800.0" />
+			</electronic_levels>
+			<formation_enthalpy T="298 K" P="1 atm" units="J/mol">
+				4198824.291
+			</formation_enthalpy>
+		</thermodynamics>
+	</species>
+ 
+
+	<!-- Argon trication (ajout : 3s2 3p3 4S, 2D, 2P, niveaux NIST ASD ; Hf = Hf(atome) + (EI1+EI2+EI3)·F + 3·(5/2)RT298) -->
+	<species name="Ar+++">
+		<stoichiometry>
+			Ar: 1,
+			e-: -3
+		</stoichiometry>
+		<thermodynamics type="RRHO">
+			<electronic_levels units="1/cm">
+				<level degeneracy="4" energy="0.0" />
+				<level degeneracy="4" energy="21090.4" />
+				<level degeneracy="6" energy="21219.3" />
+				<level degeneracy="2" energy="34855.5" />
+				<level degeneracy="4" energy="35032.6" />
+			</electronic_levels>
+			<formation_enthalpy T="298 K" P="1 atm" units="J/mol">
+				8135351.895
+			</formation_enthalpy>
+		</thermodynamics>
+	</species>
+ 
+
+	<!-- Oxygène doublement ionisé (ajout : niveaux NIST ASD 2s2 2p2 3P,1D,1S et 2s2p3 5S ; Hf = Hf(atome) + (EI1+EI2)·F + 2·(5/2)RT298) -->
+	<species name="O++">
+		<stoichiometry>
+			O: 1,
+			e-: -2
+		</stoichiometry>
+		<thermodynamics type="RRHO">
+			<electronic_levels units="1/cm">
+				<level degeneracy="1" energy="0.0" />
+				<level degeneracy="3" energy="113.2" />
+				<level degeneracy="5" energy="306.2" />
+				<level degeneracy="5" energy="20273.3" />
+				<level degeneracy="1" energy="43185.7" />
+				<level degeneracy="5" energy="60324.8" />
+			</electronic_levels>
+			<formation_enthalpy T="298 K" P="1 atm" units="J/mol">
+				4964239.687
+			</formation_enthalpy>
+		</thermodynamics>
+	</species>
+
+	<!-- Oxygène triplement ionisé (ajout : 2s2 2p 2P et 2s2p2 4P, NIST ASD ; Hf = Hf(atome) + (EI1+EI2+EI3)·F + 3·(5/2)RT298) -->
+	<species name="O+++">
+		<stoichiometry>
+			O: 1,
+			e-: -3
+		</stoichiometry>
+		<thermodynamics type="RRHO">
+			<electronic_levels units="1/cm">
+				<level degeneracy="2" energy="0.0" />
+				<level degeneracy="4" energy="386.25" />
+				<level degeneracy="2" energy="71179.0" />
+				<level degeneracy="4" energy="71279.0" />
+				<level degeneracy="6" energy="71439.0" />
+			</electronic_levels>
+			<formation_enthalpy T="298 K" P="1 atm" units="J/mol">
+				10270911.109
+			</formation_enthalpy>
+		</thermodynamics>
+	</species>
+ 
+
+	<!-- Azote doublement ionisé (ajout : 2s2 2p 2P, 2s2p2 4P et 2D, NIST ASD ; Hf = Hf(atome) + (EI1+EI2)·F + 2·(5/2)RT298) -->
+	<species name="N++">
+		<stoichiometry>
+			N: 1,
+			e-: -2
+		</stoichiometry>
+		<thermodynamics type="RRHO">
+			<electronic_levels units="1/cm">
+				<level degeneracy="2" energy="0.0" />
+				<level degeneracy="4" energy="174.4" />
+				<level degeneracy="2" energy="57187.0" />
+				<level degeneracy="4" energy="57247.0" />
+				<level degeneracy="6" energy="57328.0" />
+				<level degeneracy="10" energy="101025.0" />
+			</electronic_levels>
+			<formation_enthalpy T="298 K" P="1 atm" units="J/mol">
+				4743251.998
+			</formation_enthalpy>
+		</thermodynamics>
+	</species>
+
+	<!-- Azote triplement ionisé (ajout : 2s2 1S, 2s2p 3P et 1P, NIST ASD ; Hf = Hf(atome) + (EI1+EI2+EI3)·F + 3·(5/2)RT298) -->
+	<species name="N+++">
+		<stoichiometry>
+			N: 1,
+			e-: -3
+		</stoichiometry>
+		<thermodynamics type="RRHO">
+			<electronic_levels units="1/cm">
+				<level degeneracy="1" energy="0.0" />
+				<level degeneracy="1" energy="67209.0" />
+				<level degeneracy="3" energy="67272.0" />
+				<level degeneracy="5" energy="67416.0" />
+				<level degeneracy="3" energy="130694.0" />
+			</electronic_levels>
+			<formation_enthalpy T="298 K" P="1 atm" units="J/mol">
+				9327225.126
+			</formation_enthalpy>
+		</thermodynamics>
+	</species>
+ 
 	<!-- Carbon -->
 	<species name="C">
 		<stoichiometry>
@@ -1827,7 +1955,7 @@
 			<electronic_levels units="1/cm">
 			</electronic_levels>
 			<formation_enthalpy T="298 K" P="1 atm" units="J/mol">
-				5250514.307
+				7635233.530
 			</formation_enthalpy>
 		</thermodynamics>
 	</species>
