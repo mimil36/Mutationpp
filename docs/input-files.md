@@ -115,11 +115,12 @@ The following options are available as attributes in the `mixture` element.  If 
 
 Attribute              | Possible Values                                     | Description
 -----------------------|-----------------------------------------------------|------------
+`ionization_lowering`  | __none__, `debye-huckel`, `debye-huckel-nonideal`    | Debye-Hückel lowering of the ionization potential with truncation of the electronic partition functions; `debye-huckel-nonideal` adds the (z+1)² formation-energy shift, the Debye-Hückel pressure and the enthalpy and heat-capacity corrections (PPFM model)
 `mechanism`            | __none__, name                                      | name of [reaction mechanism](#reaction_mechanisms)
 `thermal_conductivity` | `CG`, __LDLT__, `Wilke`                             | choice of heavy particle translational thermal conductivity algorithm
 `thermo_db`            | __RRHO__, `NASA-7`, `NASA-9`                        | choice of [thermodynamic database](#thermodynamic_databases)
 `state_model`          | __ChemNonEq1T__, `ChemNonEqTTv`, `Equil`, `EquilTP` | choice of [state model](#statemodels)
-`viscosity`            | `CG`, `Gupta-Yos`, __LDLT__, `Wilke`                | choice of viscosity algorithm
+`viscosity`            | __auto__, `LDLT`, `CG`, `Gupta-Yos`, `Wilke`, `Chapmann-Enskog_2` | choice of viscosity algorithm; `auto` uses the second-order Chapman-Enskog solution (`Chapmann-Enskog_2`) when the mixture contains ions and `LDLT` otherwise, with a notice on standard error
 
 ### Species List Descriptor
 <a id="species-list-descriptor"></a>

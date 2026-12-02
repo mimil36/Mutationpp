@@ -125,6 +125,10 @@ TEST_CASE("Comparison tests", "[comparisons]")
         comparisonTest("sigma_air11_2nd_order.dat"); }
     SECTION("sigma_air5.dat") {
         comparisonTest("sigma_air5.dat"); }
+    SECTION("viscosity_air11_CE2.dat") {
+        comparisonTest("viscosity_air11_CE2.dat"); }
+    SECTION("viscosity_air5_CE2.dat") {
+        comparisonTest("viscosity_air5_CE2.dat"); }
     SECTION("viscosity_air11_CG.dat") {
         comparisonTest("viscosity_air11_CG.dat"); }
     SECTION("viscosity_air11_Gupta.dat") {

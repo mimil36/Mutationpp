@@ -97,10 +97,37 @@ Transport::~Transport()
 
 //==============================================================================
 
-void Transport::setViscosityAlgo(const std::string& algo)
+void Transport::setViscosityAlgo(const std::string& algo_in)
 {
     if (mp_viscosity != NULL)
         delete mp_viscosity;
+
+    // "auto" (default): second-order Chapman-Enskog viscosity as soon as the
+    // mixture contains charged heavy species (ion-ion Coulomb collisions make
+    // the first-order result 8-10 % too low in an ionised gas), first order
+    // (LDLT) otherwise.  The user is told once per process, on std::cerr so
+    // that tabulated output on std::cout is not polluted.  Setting the
+    // viscosity attribute explicitly in the mixture file disables this.
+    std::string algo = algo_in;
+    if (algo == "auto") {
+        bool charged_heavy = false;
+        for (int i = m_thermo.hasElectrons() ? 1 : 0; i < m_thermo.nSpecies(); ++i)
+            if (m_thermo.species(i).charge() != 0) { charged_heavy = true; break; }
+
+        if (charged_heavy) {
+            algo = "Chapmann-Enskog_2";
+            static bool notified = false;
+            if (!notified) {
+                std::cerr << "Mutation++: ionised mixture, viscosity computed at "
+                    "second order of Chapman-Enskog (Chapmann-Enskog_2). Set "
+                    "viscosity=\"Chapmann-Enskog_LDLT\" in the mixture file "
+                    "for the former first-order result." << std::endl;
+                notified = true;
+            }
+        } else {
+            algo = "Chapmann-Enskog_LDLT";
+        }
+    }
 
     try {
         mp_viscosity = Factory<ViscosityAlgorithm>::create(algo, m_collisions);

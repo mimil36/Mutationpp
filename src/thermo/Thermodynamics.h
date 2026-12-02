@@ -324,6 +324,32 @@ public:
     std::pair<int, int> equilibriumComposition(
         double T, double P, const double* const p_Xe, double* const p_X,
         MoleFracDef mdf = GLOBAL) const;
+
+    /**
+     * Enables or disables the lowering of the ionization potential
+     * (Debye-Hueckel, with truncation of the electronic partition functions)
+     * in equilibrium composition calculations.  Off by default.
+     */
+    void setIonizationLowering(bool on, bool nonideal = false);
+
+    /**
+     * Returns true if the full non-ideal Debye-Hueckel model is enabled
+     * (ionization_lowering="debye-huckel-nonideal"): (z+1)^2 shift of the
+     * formation enthalpies, effective pressure P + kT/(24 pi lambda_D^3) for
+     * the composition and density, and Debye-Hueckel corrections to the
+     * mixture enthalpy and equilibrium heat capacity.
+     */
+    bool debyeHuckelNonIdealEnabled() const { return m_dh_nonideal; }
+
+    /**
+     * Returns true if the ionization potential lowering is enabled.
+     */
+    bool ionizationLoweringEnabled() const { return m_ion_lowering; }
+
+    /**
+     * Returns the current lowering of the ionization potential in eV.
+     */
+    double ionizationLowering() const;
     
     /**
      * Equilibrates the mixture to the given temperature, pressure, and
@@ -925,6 +951,15 @@ private:
     double* mp_default_composition;
     
     bool m_has_electrons;
+    bool m_ion_lowering;
+    bool m_dh_nonideal;
+
+    // State of the last non-ideal Debye-Hueckel equilibrium (T, P, factor
+    // P_eff/P and Debye-Hueckel internal energy per unit volume, J/m^3)
+    mutable double m_dh_T, m_dh_P, m_dh_pfac, m_dh_du;
+
+    /// True if the stored Debye-Hueckel corrections apply to the current state
+    bool dhCorrectionsActive() const;
     int  m_natoms;
     int  m_nmolecules;
     int  m_ngas;

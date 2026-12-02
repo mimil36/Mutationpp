@@ -112,6 +112,24 @@ public:
     virtual bool speciesThermoValidAtT(const size_t i, const double T) const {
         return true;
     }
+
+    /**
+     * Sets the lowering of the ionization potential (Delta I / k_B, in K).
+     * Databases that do not support this option ignore it.
+     */
+    virtual void setIonizationLowering(double dI) { }
+
+    /**
+     * Returns the current lowering of the ionization potential in K.
+     */
+    virtual double ionizationLowering() const { return 0.0; }
+
+    /**
+     * Selects the (z+1)^2 Debye-Hueckel shift of the formation enthalpies
+     * (ionization_lowering="debye-huckel-nonideal").  Ignored by databases
+     * that do not support the ionization lowering.
+     */
+    virtual void setDebyeHuckelFullFormation(bool full) { }
     
     /**
      * Computes the unitless internal specific heat.  The default behavior is to

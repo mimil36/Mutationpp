@@ -62,6 +62,7 @@ public:
           m_source(options.m_source),
           m_state_model(options.m_state_model),
           m_thermo_db(options.m_thermo_db),
+          m_ionization_lowering(options.m_ionization_lowering),
           m_mechanism(options.m_mechanism),
           m_viscosity(options.m_viscosity),
           m_thermal_conductivity(options.m_thermal_conductivity),
@@ -168,6 +169,25 @@ public:
     }
 
     /**
+     * Gets the ionization potential lowering model: "none", "debye-huckel"
+     * (lowering and truncation of the partition functions) or
+     * "debye-huckel-nonideal" (same, plus (z+1)^2 formation-energy shift,
+     * Debye-Hueckel pressure, enthalpy and heat-capacity corrections as in
+     * PPFM).
+     */
+    const std::string& getIonizationLowering() const {
+        return m_ionization_lowering;
+    }
+
+    /**
+     * Sets the ionization potential lowering model ("none", "debye-huckel"
+     * or "debye-huckel-nonideal").
+     */
+    void setIonizationLowering(const std::string& model) {
+        m_ionization_lowering = model;
+    }
+
+    /**
      * Gets the name of the reaction mechanism to use.
      */
     const std::string& getMechanism() const {
@@ -182,7 +202,9 @@ public:
     }
 
     /**
-     * Gets the viscosity algorithm to use.
+     * Gets the viscosity algorithm to use.  The default, "auto", selects
+     * "Chapmann-Enskog_2" for mixtures with charged heavy species and
+     * "Chapmann-Enskog_LDLT" otherwise (see Transport::setViscosityAlgo).
      */
     const std::string& getViscosityAlgorithm() const {
         return m_viscosity;
@@ -349,6 +371,7 @@ private:
     std::string m_source;
     std::string m_state_model;
     std::string m_thermo_db;
+    std::string m_ionization_lowering;
     std::string m_mechanism;
     std::string m_viscosity;
     std::string m_thermal_conductivity;
