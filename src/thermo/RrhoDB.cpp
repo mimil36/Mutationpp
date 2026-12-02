@@ -38,6 +38,8 @@
 #include <cstdlib>
 #include <cmath>
 #include <cassert>
+#include <map>
+#include <vector>
 
 using namespace std;
 using namespace Mutation::Numerics;
@@ -92,6 +94,7 @@ typedef struct {
     unsigned int nlevels;
     int* p_nelec;
     ElecLevel* p_levels;
+    const double* p_theta_max; // optional cutoff (K) per heavy species, or NULL
 } ElectronicData;
 
 
@@ -108,7 +111,8 @@ public:
         : ThermoDB(298.15, 101325.0), m_ns(0), m_na(0), m_nm(0),
           m_has_electron(false),
           m_use_tables(true),
-          m_last_bfacs_T(0.0)
+          m_last_bfacs_T(0.0),
+          m_dI(0.0)
     { }
     
     /**
@@ -132,6 +136,26 @@ public:
             delete mp_el_bfac_table;
         }
     }
+
+    /**
+     * Sets the lowering of the ionization potential (in K, i.e. Delta I / k_B)
+     * used to (1) shift the formation enthalpy of each ion of charge z by
+     * -dI*z(z+1)/2 and (2) truncate the electronic levels of each atomic
+     * species above IE - (z+1)*dI, where IE is its ionization energy computed
+     * from the formation enthalpies of the species and its next ion
+     * (Griem/Kovitya approach, see Murphy & Tam 2014).
+     */
+    void setIonizationLowering(double dI)
+    {
+        dI = std::max(dI, 0.0);
+        if (dI == m_dI) return;
+        m_dI = dI;
+        for (size_t i = 0; i < m_theta_max.size(); ++i)
+            m_theta_max[i] = m_ie[i] - (m_z[i+m_elec_data.offset] + 1)*m_dI;
+        m_last_bfacs_T = -1.0;
+    }
+
+    double ionizationLowering() const { return m_dI; }
 
     /**
      * Computes the unitless species specific heat at constant pressure
@@ -477,7 +501,12 @@ private:
                 p_f[3*i+1] = 0.0;
                 p_f[3*i+2] = 0.0;
 
+                const double tmax = (data.p_theta_max != NULL ?
+                    data.p_theta_max[i] : HUGE_VAL);
                 for (int k = 0; k < data.p_nelec[i]; ++k, ilevel++) {
+                    // Ground state always kept; excited levels above the
+                    // lowered ionization limit are removed
+                    if (k > 0 && data.p_levels[ilevel].theta > tmax) continue;
                     fac = data.p_levels[ilevel].g *
                         std::exp(-data.p_levels[ilevel].theta / T);
                     p_f[3*i+0] += fac;
@@ -645,6 +674,29 @@ protected:
         
         m_elec_data.offset = (m_has_electron ? 1 : 0);
         m_elec_data.nheavy = m_na + m_nm;
+        m_elec_data.p_theta_max = NULL;
+
+        // Charges and ionization energies (K) for the ionization lowering
+        // option: IE(X) = Hf(X+) - Hf(X) - 2.5*Tref (electron enthalpy at
+        // the reference temperature is included in Hf of the ions)
+        m_z.assign(m_ns, 0);
+        LOOP(m_z[i] = species()[i].charge())
+        m_ie.assign(m_na + m_nm, HUGE_VAL);
+        m_theta_max.assign(m_na + m_nm, HUGE_VAL);
+        {
+            std::map<std::string, int> index;
+            LOOP(index[species()[i].name()] = i)
+            typedef std::map<std::string, int>::const_iterator Iter;
+            for (int i = 0; i < m_na + m_nm; ++i) {
+                const int j = (m_has_electron ? i+1 : i);
+                if (species()[j].type() != ATOM) continue;
+                Iter it = index.find(species()[j].name() + "+");
+                if (it != index.end())
+                    m_ie[i] = mp_hform[it->second] - mp_hform[j]
+                        - 2.5*standardTemperature();
+                m_theta_max[i] = m_ie[i];
+            }
+        }
         
         if (m_use_tables) {
             mp_el_bfac_table = new Mutation::Utilities::LookupTable
@@ -671,7 +723,11 @@ private:
         if (std::abs(1.0 - m_last_bfacs_T / T) < 1.0e-16)
             return;
 
-        if (m_use_tables)
+        if (m_dI > 0.0) {
+            ElectronicData data = m_elec_data;
+            data.p_theta_max = &m_theta_max[0];
+            ElecBFacsFunctor()(T, mp_el_bfacs, data);
+        } else if (m_use_tables)
             mp_el_bfac_table->lookup(T, mp_el_bfacs);
         else
             ElecBFacsFunctor()(T, mp_el_bfacs, m_elec_data);
@@ -803,7 +859,8 @@ private:
      */
     template <typename OP>
     void hF(double* const h, const OP& op) {
-        LOOP(op(h[i], mp_hform[i] - mp_part_sst[i]))
+        LOOP(op(h[i], mp_hform[i] - mp_part_sst[i]
+            - 0.5*m_dI*m_z[i]*(m_z[i]+1)*(m_z[i] > 0 ? 1.0 : 0.0)))
     }
     
     /**
@@ -889,6 +946,12 @@ private:
     Mutation::Utilities::LookupTable<double, double, ElecBFacsFunctor>* mp_el_bfac_table;
     double* mp_el_bfacs;
     double m_last_bfacs_T;
+
+    // Ionization potential lowering (K) and associated data
+    double m_dI;
+    std::vector<int> m_z;           // species charges
+    std::vector<double> m_ie;       // ionization energy of heavy species (K)
+    std::vector<double> m_theta_max;// electronic level cutoff (K)
 
     //Mutation::Utilities::LookupTable<double, double, HelFunctor>* mp_hel_table;
     //Mutation::Utilities::LookupTable<double, double, SelFunctor>* mp_sel_table;

@@ -48,7 +48,7 @@ Thermodynamics::Thermodynamics(
     const string& thermo_db,
     const string& state_model )
     : mp_work1(NULL), mp_work2(NULL), mp_wrkcp(NULL), mp_default_composition(NULL),
-      m_has_electrons(false), m_natoms(0), m_nmolecules(0)
+      m_has_electrons(false), m_ion_lowering(false), m_natoms(0), m_nmolecules(0)
 {
     try {
         // Load the thermodynamic database
@@ -304,7 +304,57 @@ std::pair<int, int> Thermodynamics::equilibriumComposition(
     double T, double P, const double* const p_Xe, double* const p_X,
     MoleFracDef mdf) const
 {
-    return mp_equil->equilibrate(T, P, p_Xe, p_X, mdf);
+    if (!m_ion_lowering || !m_has_electrons)
+        return mp_equil->equilibrate(T, P, p_Xe, p_X, mdf);
+
+    // Self-consistent lowering of the ionization potential (Debye-Hueckel):
+    //   dI = e^2 / (4 pi eps0 lambda_D),
+    //   lambda_D^-2 = e^2 sum_i z_i^2 n_i / (eps0 k T)  (electrons and ions)
+    // The thermodynamic database shifts the ion formation enthalpies and
+    // truncates the electronic partition functions accordingly.
+    const int ng = nGas();
+    const double n = P / (KB * T);
+    double dI = mp_thermodb->ionizationLowering();
+    std::pair<int, int> res;
+
+    for (int iter = 0; iter < 50; ++iter) {
+        mp_thermodb->setIonizationLowering(dI);
+        res = mp_equil->equilibrate(T, P, p_Xe, p_X, mdf);
+
+        double sum = 0.0;
+        for (int i = 0; i < ng; ++i) {
+            const double z = species(i).charge();
+            sum += z * z * p_X[i];
+        }
+        sum *= n;
+
+        double dI_new = 0.0;
+        if (sum > 0.0) {
+            const double lambda_D = std::sqrt(EPS0 * KB * T / (QE * QE * sum));
+            dI_new = QE * QE / (4.0 * PI * EPS0 * lambda_D) / KB;  // K
+        }
+
+        // Converged to 0.1 K (~1e-5 eV)
+        if (std::abs(dI_new - dI) < 0.1) {
+            if (dI_new != dI) {
+                mp_thermodb->setIonizationLowering(dI_new);
+                res = mp_equil->equilibrate(T, P, p_Xe, p_X, mdf);
+            }
+            break;
+        }
+
+        // Damped fixed point after a few iterations to avoid oscillations
+        dI = (iter < 5 ? dI_new : 0.5 * (dI + dI_new));
+    }
+
+    return res;
+}
+
+//==============================================================================
+
+double Thermodynamics::ionizationLowering() const
+{
+    return mp_thermodb->ionizationLowering() * KB / QE;
 }
 
 //==============================================================================

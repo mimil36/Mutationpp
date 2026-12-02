@@ -62,6 +62,7 @@ public:
           m_source(options.m_source),
           m_state_model(options.m_state_model),
           m_thermo_db(options.m_thermo_db),
+          m_ionization_lowering(options.m_ionization_lowering),
           m_mechanism(options.m_mechanism),
           m_viscosity(options.m_viscosity),
           m_thermal_conductivity(options.m_thermal_conductivity),
@@ -165,6 +166,22 @@ public:
      */
     void setThermodynamicDatabase(const std::string& thermo_db) {
         m_thermo_db = thermo_db;
+    }
+
+    /**
+     * Gets the ionization potential lowering model ("none" or
+     * "debye-huckel").
+     */
+    const std::string& getIonizationLowering() const {
+        return m_ionization_lowering;
+    }
+
+    /**
+     * Sets the ionization potential lowering model ("none" or
+     * "debye-huckel").
+     */
+    void setIonizationLowering(const std::string& model) {
+        m_ionization_lowering = model;
     }
 
     /**
@@ -349,6 +366,7 @@ private:
     std::string m_source;
     std::string m_state_model;
     std::string m_thermo_db;
+    std::string m_ionization_lowering;
     std::string m_mechanism;
     std::string m_viscosity;
     std::string m_thermal_conductivity;

@@ -47,6 +47,7 @@ void swap(MixtureOptions& opt1, MixtureOptions& opt2)
     std::swap(opt1.m_source, opt2.m_source);
     std::swap(opt1.m_state_model, opt2.m_state_model);
     std::swap(opt1.m_thermo_db, opt2.m_thermo_db);
+    std::swap(opt1.m_ionization_lowering, opt2.m_ionization_lowering);
     std::swap(opt1.m_mechanism, opt2.m_mechanism);
     std::swap(opt1.m_viscosity, opt2.m_viscosity);
     std::swap(opt1.m_thermal_conductivity, opt2.m_thermal_conductivity);
@@ -82,6 +83,7 @@ void MixtureOptions::setDefaultOptions()
     m_source = "";
     m_state_model = "ChemNonEq1T";
     m_thermo_db   = "RRHO";
+    m_ionization_lowering = "none";
     m_mechanism   = "none";
     m_viscosity   = "Chapmann-Enskog_LDLT";
     m_thermal_conductivity = "Chapmann-Enskog_LDLT";
@@ -115,6 +117,15 @@ void MixtureOptions::loadFromXmlElement(IO::XmlElement& element)
     
     // Get the type of thermodynamic database to use
     element.getAttribute("thermo_db", m_thermo_db, m_thermo_db);
+
+    // Get the ionization potential lowering model ("none" or "debye-huckel")
+    element.getAttribute(
+        "ionization_lowering", m_ionization_lowering, m_ionization_lowering);
+    if (m_ionization_lowering.empty()) m_ionization_lowering = "none";
+    if (m_ionization_lowering != "none" &&
+        m_ionization_lowering != "debye-huckel")
+        element.parseError(
+            "ionization_lowering must be either 'none' or 'debye-huckel'.");
     
     // Get the viscosity algorithm
     element.getAttribute("viscosity", m_viscosity, m_viscosity);
