@@ -105,7 +105,14 @@ double ElectronSubSystem::electronThermalConductivity(int order)
 
     // 3rd order solution
     Eigen::Matrix3d L = m_collisions.Lee<3>();
-    return fac * xe * L(2,2) / (L(1,1)*L(2,2) - L(1,2)*L(1,2));
+    const double den = L(1,1)*L(2,2) - L(1,2)*L(1,2);
+
+    // Quand il n'y a presque plus d'électrons, le déterminant peut s'annuler
+    // et donner une conductivité infinie ou NaN : on revient alors au 2e ordre.
+    if (std::abs(den) <= 1.0e-16 * std::abs(L(1,1)*L(2,2)) || den == 0.0)
+        return fac * xe / m_collisions.Lee<2>()(1,1);
+
+    return fac * xe * L(2,2) / den;
 }
 
 //==============================================================================

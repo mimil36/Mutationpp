@@ -123,7 +123,12 @@ void MultiPhaseEquilSolver::Solution::initialize(int np, int nc, int ns)
 bool MultiPhaseEquilSolver::Solution::setupOrdering(
         int* species_group, bool* zero_constraint)
 {
-    static std::vector<int> previous_order(m_np+m_nc+4, 0);
+    // Per instance and sized for this mixture: a function-level static was
+    // sized by the first mixture of the process, and a later mixture with
+    // more phases or constraints wrote past its end (heap corruption).
+    std::vector<int>& previous_order = m_previous_order;
+    if (previous_order.size() != static_cast<std::size_t>(m_np+m_nc+4))
+        previous_order.assign(m_np+m_nc+4, 0);
 
     // Count the number of species in each group and order the species such that
     // the groups are contiguous
@@ -236,7 +241,7 @@ MultiPhaseEquilSolver::Solution::operator=(const Solution& state)
     m_nsr = state.m_nsr;
 
     if (state.m_dsize > m_dsize) {
-        if (mp_ddata != NULL) delete mp_ddata;
+        if (mp_ddata != NULL) delete [] mp_ddata;
         mp_ddata  = new double [state.m_dsize];
         mp_g      = mp_ddata;
         mp_y      = mp_g+m_ns;
@@ -246,7 +251,7 @@ MultiPhaseEquilSolver::Solution::operator=(const Solution& state)
     m_dsize = state.m_dsize;
 
     if (state.m_isize > m_isize) {
-        if (mp_idata != NULL) delete mp_idata;
+        if (mp_idata != NULL) delete [] mp_idata;
         mp_idata = new int [state.m_isize];
         mp_sizes = mp_idata;
         mp_sjr   = mp_sizes+m_np+2;
@@ -256,6 +261,7 @@ MultiPhaseEquilSolver::Solution::operator=(const Solution& state)
 
     std::copy(state.mp_ddata, state.mp_ddata+m_dsize, mp_ddata);
     std::copy(state.mp_idata, state.mp_idata+m_isize, mp_idata);
+    m_previous_order = state.m_previous_order;
 
     return *this;
 }
@@ -1546,6 +1552,8 @@ bool MultiPhaseEquilSolver::updateMinGSolution(const double* const p_g)
         cout << "Error in computing the min-g solution in equilibrium solver!" << endl;
         if (ret < 0)
             cout << "--> no solution exists for the given problem" << endl;
+        else if (ret == 2)
+            cout << "--> simplex iteration limit exceeded (cycling tableau)" << endl;
         else
             cout << "--> solution is unbounded" << endl;
         return false;
@@ -1623,6 +1631,8 @@ bool MultiPhaseEquilSolver::updateMaxMinSolution()
         cout << "Error in computing the max-min solution in equilibrium solver!" << endl;
         if (ret < 0)
             cout << "--> no solution exists for the given problem" << endl;
+        else if (ret == 2)
+            cout << "--> simplex iteration limit exceeded (cycling tableau)" << endl;
         else
             cout << "--> solution is unbounded" << endl;
         return false;

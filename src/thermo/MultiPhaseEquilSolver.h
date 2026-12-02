@@ -464,6 +464,10 @@ private:
         int* mp_sizes;
         int* mp_sjr;
         int* mp_cir;
+
+        /// Ordering signature of the last setupOrdering() call (npr, ncr,
+        /// group sizes, reduced constraints).
+        std::vector<int> m_previous_order;
         
         const Thermodynamics& m_thermo;
     };
