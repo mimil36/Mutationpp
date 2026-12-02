@@ -43,7 +43,7 @@ TEST_CASE("Mixture options", "[loading][mixtures]")
         CHECK(opts.getStateModel() == "ChemNonEq1T");
         CHECK(opts.getThermalConductivityAlgorithm() == "Chapmann-Enskog_LDLT");
         CHECK(opts.getThermodynamicDatabase() == "RRHO");
-        CHECK(opts.getViscosityAlgorithm() == "Chapmann-Enskog_LDLT");
+        CHECK(opts.getViscosityAlgorithm() == "auto");
         CHECK(opts.hasDefaultComposition() == false);
     }
 
@@ -57,7 +57,7 @@ TEST_CASE("Mixture options", "[loading][mixtures]")
         CHECK(opts.getStateModel() == "ChemNonEq1T");
         CHECK(opts.getThermalConductivityAlgorithm() == "Chapmann-Enskog_LDLT");
         CHECK(opts.getThermodynamicDatabase() == "RRHO");
-        CHECK(opts.getViscosityAlgorithm() == "Chapmann-Enskog_LDLT");
+        CHECK(opts.getViscosityAlgorithm() == "auto");
         CHECK(opts.hasDefaultComposition() == false);
     }
 
@@ -80,7 +80,7 @@ TEST_CASE("Mixture options", "[loading][mixtures]")
         CHECK(opts.getStateModel() == "ChemNonEq1T");
         CHECK(opts.getThermalConductivityAlgorithm() == "Chapmann-Enskog_LDLT");
         CHECK(opts.getThermodynamicDatabase() == "NASA-7");
-        CHECK(opts.getViscosityAlgorithm() == "Chapmann-Enskog_LDLT");
+        CHECK(opts.getViscosityAlgorithm() == "auto");
         CHECK(opts.hasDefaultComposition() == true);
     }
 

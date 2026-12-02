@@ -85,7 +85,7 @@ void MixtureOptions::setDefaultOptions()
     m_thermo_db   = "RRHO";
     m_ionization_lowering = "none";
     m_mechanism   = "none";
-    m_viscosity   = "Chapmann-Enskog_LDLT";
+    m_viscosity   = "auto";
     m_thermal_conductivity = "Chapmann-Enskog_LDLT";
     m_gsi_mechanism = "none";
 }

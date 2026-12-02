@@ -119,7 +119,7 @@ Attribute              | Possible Values                                     | D
 `thermal_conductivity` | `CG`, __LDLT__, `Wilke`                             | choice of heavy particle translational thermal conductivity algorithm
 `thermo_db`            | __RRHO__, `NASA-7`, `NASA-9`                        | choice of [thermodynamic database](#thermodynamic_databases)
 `state_model`          | __ChemNonEq1T__, `ChemNonEqTTv`, `Equil`, `EquilTP` | choice of [state model](#statemodels)
-`viscosity`            | `CG`, `Gupta-Yos`, __LDLT__, `Wilke`                | choice of viscosity algorithm
+`viscosity`            | __auto__, `LDLT`, `CG`, `Gupta-Yos`, `Wilke`, `Chapmann-Enskog_2` | choice of viscosity algorithm; `auto` uses the second-order Chapman-Enskog solution (`Chapmann-Enskog_2`) when the mixture contains ions and `LDLT` otherwise, with a notice on standard error
 
 ### Species List Descriptor
 <a id="species-list-descriptor"></a>

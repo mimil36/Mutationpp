@@ -199,7 +199,9 @@ public:
     }
 
     /**
-     * Gets the viscosity algorithm to use.
+     * Gets the viscosity algorithm to use.  The default, "auto", selects
+     * "Chapmann-Enskog_2" for mixtures with charged heavy species and
+     * "Chapmann-Enskog_LDLT" otherwise (see Transport::setViscosityAlgo).
      */
     const std::string& getViscosityAlgorithm() const {
         return m_viscosity;
