@@ -34,6 +34,7 @@ add_sources(mutation++
     ThermalConductivityWilke.cpp
     Transport.cpp
     ViscosityChapmannEnskog.cpp
+    ViscosityChapmannEnskog2.cpp
     ViscosityGuptaYos.cpp
     ViscosityWilke.cpp
 )
