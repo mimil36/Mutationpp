@@ -1921,7 +1921,54 @@
         </stoichiometry>
         <thermodynamics type="RRHO">
 			<electronic_levels units="1/cm">
-				<level degeneracy="1" energy="0.0" />
+				<!-- NIST ASD levels 1s.nl, n <= 5 (binding energy >= 0.54 eV, above the Debye-Hueckel lowering up to 10 MPa at <= 30 kK); 1s.5g hydrogenic (absent from the NIST line list). Doubly excited levels (above the first ionisation limit) excluded. -->
+				<level degeneracy="1" energy="0.0" /> <!-- 1s2 1S J=0 -->
+				<level degeneracy="3" energy="159855.972" /> <!-- 1s.2s 3S J=1 -->
+				<level degeneracy="1" energy="166277.438" /> <!-- 1s.2s 1S J=0 -->
+				<level degeneracy="5" energy="169086.764" /> <!-- 1s.2p 3P* J=2 -->
+				<level degeneracy="3" energy="169086.840" /> <!-- 1s.2p 3P* J=1 -->
+				<level degeneracy="1" energy="169087.828" /> <!-- 1s.2p 3P* J=0 -->
+				<level degeneracy="3" energy="171134.894" /> <!-- 1s.2p 1P* J=1 -->
+				<level degeneracy="3" energy="183236.789" /> <!-- 1s.3s 3S J=1 -->
+				<level degeneracy="1" energy="184864.827" /> <!-- 1s.3s 1S J=0 -->
+				<level degeneracy="5" energy="185564.559" /> <!-- 1s.3p 3P* J=2 -->
+				<level degeneracy="3" energy="185564.581" /> <!-- 1s.3p 3P* J=1 -->
+				<level degeneracy="1" energy="185564.852" /> <!-- 1s.3p 3P* J=0 -->
+				<level degeneracy="7" energy="186101.544" /> <!-- 1s.3d 3D J=3 -->
+				<level degeneracy="5" energy="186101.546" /> <!-- 1s.3d 3D J=2 -->
+				<level degeneracy="3" energy="186101.590" /> <!-- 1s.3d 3D J=1 -->
+				<level degeneracy="5" energy="186104.964" /> <!-- 1s.3d 1D J=2 -->
+				<level degeneracy="3" energy="186209.362" /> <!-- 1s.3p 1P* J=1 -->
+				<level degeneracy="3" energy="190298.111" /> <!-- 1s.4s 3S J=1 -->
+				<level degeneracy="1" energy="190940.224" /> <!-- 1s.4s 1S J=0 -->
+				<level degeneracy="5" energy="191217.038" /> <!-- 1s.4p 3P* J=2 -->
+				<level degeneracy="3" energy="191217.047" /> <!-- 1s.4p 3P* J=1 -->
+				<level degeneracy="1" energy="191217.158" /> <!-- 1s.4p 3P* J=0 -->
+				<level degeneracy="7" energy="191444.478" /> <!-- 1s.4d 3D J=3 -->
+				<level degeneracy="5" energy="191444.480" /> <!-- 1s.4d 3D J=2 -->
+				<level degeneracy="3" energy="191444.498" /> <!-- 1s.4d 3D J=1 -->
+				<level degeneracy="5" energy="191446.453" /> <!-- 1s.4d 1D J=2 -->
+				<level degeneracy="7" energy="191451.871" /> <!-- 1s.4f 3F* J=3 -->
+				<level degeneracy="9" energy="191451.878" /> <!-- 1s.4f 3F* J=4 -->
+				<level degeneracy="5" energy="191451.887" /> <!-- 1s.4f 3F* J=2 -->
+				<level degeneracy="7" energy="191451.895" /> <!-- 1s.4f 1F* J=3 -->
+				<level degeneracy="3" energy="191492.709" /> <!-- 1s.4p 1P* J=1 -->
+				<level degeneracy="3" energy="193346.989" /> <!-- 1s.5s 3S J=1 -->
+				<level degeneracy="1" energy="193663.509" /> <!-- 1s.5s 1S J=0 -->
+				<level degeneracy="5" energy="193800.705" /> <!-- 1s.5p 3P* J=2 -->
+				<level degeneracy="3" energy="193800.710" /> <!-- 1s.5p 3P* J=1 -->
+				<level degeneracy="1" energy="193800.765" /> <!-- 1s.5p 3P* J=0 -->
+				<level degeneracy="7" energy="193917.149" /> <!-- 1s.5d 3D J=3 -->
+				<level degeneracy="5" energy="193917.149" /> <!-- 1s.5d 3D J=2 -->
+				<level degeneracy="3" energy="193917.159" /> <!-- 1s.5d 3D J=1 -->
+				<level degeneracy="5" energy="193918.287" /> <!-- 1s.5d 1D J=2 -->
+				<level degeneracy="7" energy="193921.116" /> <!-- 1s.5f 3F* J=3 -->
+				<level degeneracy="9" energy="193921.119" /> <!-- 1s.5f 3F* J=4 -->
+				<level degeneracy="5" energy="193921.123" /> <!-- 1s.5f 3F* J=2 -->
+				<level degeneracy="7" energy="193921.128" /> <!-- 1s.5f 1F* J=3 -->
+				<level degeneracy="9" energy="193921.628" /> <!-- 1s.5g 1G J=4 -->
+				<level degeneracy="27" energy="193921.628" /> <!-- 1s.5g 3G J=3,4,5 -->
+				<level degeneracy="3" energy="193942.460" /> <!-- 1s.5p 1P* J=1 -->
 			</electronic_levels>
 			<formation_enthalpy T="298 K" P="1 atm" units="J/mol">
 				0.0
@@ -1937,7 +1984,32 @@
         </stoichiometry>
         <thermodynamics type="RRHO">
 			<electronic_levels units="1/cm">
-				<level degeneracy="2" energy="0.0" />
+				<!-- NIST ASD levels nl, n <= 5 (hydrogenic ion, binding energy >= 2.18 eV). -->
+				<level degeneracy="2" energy="0.0" /> <!-- 1s 2S J=1/2 -->
+				<level degeneracy="2" energy="329179.294" /> <!-- 2p 2P* J=1/2 -->
+				<level degeneracy="2" energy="329179.762" /> <!-- 2s 2S J=1/2 -->
+				<level degeneracy="4" energy="329185.151" /> <!-- 2p 2P* J=3/2 -->
+				<level degeneracy="2" energy="390140.825" /> <!-- 3p 2P* J=1/2 -->
+				<level degeneracy="2" energy="390140.965" /> <!-- 3s 2S J=1/2 -->
+				<level degeneracy="4" energy="390142.558" /> <!-- 3d 2D J=3/2 -->
+				<level degeneracy="4" energy="390142.560" /> <!-- 3p 2P* J=3/2 -->
+				<level degeneracy="6" energy="390143.136" /> <!-- 3d 2D J=5/2 -->
+				<level degeneracy="2" energy="411477.123" /> <!-- 4p 2P* J=1/2 -->
+				<level degeneracy="2" energy="411477.182" /> <!-- 4s 2S J=1/2 -->
+				<level degeneracy="4" energy="411477.854" /> <!-- 4d 2D J=3/2 -->
+				<level degeneracy="4" energy="411477.855" /> <!-- 4p 2P* J=3/2 -->
+				<level degeneracy="6" energy="411478.097" /> <!-- 4f 2F* J=5/2 -->
+				<level degeneracy="6" energy="411478.098" /> <!-- 4d 2D J=5/2 -->
+				<level degeneracy="8" energy="411478.219" /> <!-- 4f 2F* J=7/2 -->
+				<level degeneracy="2" energy="421352.679" /> <!-- 5p 2P* J=1/2 -->
+				<level degeneracy="2" energy="421352.709" /> <!-- 5s 2S J=1/2 -->
+				<level degeneracy="4" energy="421353.053" /> <!-- 5d 2D J=3/2 -->
+				<level degeneracy="4" energy="421353.054" /> <!-- 5p 2P* J=3/2 -->
+				<level degeneracy="6" energy="421353.178" /> <!-- 5f 2F* J=5/2 -->
+				<level degeneracy="6" energy="421353.178" /> <!-- 5d 2D J=5/2 -->
+				<level degeneracy="8" energy="421353.240" /> <!-- 5g 2G J=7/2 -->
+				<level degeneracy="8" energy="421353.240" /> <!-- 5f 2F* J=7/2 -->
+				<level degeneracy="10" energy="421353.278" /> <!-- 5g 2G J=9/2 -->
 			</electronic_levels>
 			<formation_enthalpy T="298 K" P="1 atm" units="J/mol">
 				2378521.473
