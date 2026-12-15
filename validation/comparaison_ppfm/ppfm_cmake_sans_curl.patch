@@ -1,0 +1,13 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 23196b8..bc30176 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -132,7 +132,7 @@ endif()
+ # === libcurl ===
+ if(UNIX AND NOT APPLE)
+     find_package(CURL QUIET)
+-    if(NOT CURL_FOUND)
++    if(FALSE)
+         message(STATUS "libcurl not found, downloading through FetchContent...")
+         FetchContent_Declare(
+             curl

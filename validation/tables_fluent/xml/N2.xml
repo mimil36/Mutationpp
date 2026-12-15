@@ -1,0 +1,1 @@
+<mixture thermo_db="RRHO" ionization_lowering="debye-huckel"><species> e- N N+ N2 N2+ N++ N+++ </species></mixture>
