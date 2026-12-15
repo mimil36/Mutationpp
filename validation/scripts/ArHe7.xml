@@ -1,0 +1,6 @@
+<mixture thermo_db="RRHO">
+    <species> e- Ar Ar+ Ar++ He He+ He++ </species>
+    <element_compositions default="Ar50">
+        <composition name="Ar50"> Ar:0.5, He:0.5 </composition>
+    </element_compositions>
+</mixture>
